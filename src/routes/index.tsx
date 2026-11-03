@@ -88,7 +88,7 @@ async function averageColor(file: File): Promise<[number, number, number]> {
   const d = ctx.getImageData(0, 0, 64, 64).data;
   let r = 0, g = 0, b = 0;
   for (let i = 0; i < d.length; i += 4) {
-    r += d[i]; g += d[i + 1]; b += d[i + 2];
+    r += d[i]!; g += d[i + 1]!; b += d[i + 2]!;
   }
   const n = d.length / 4;
   URL.revokeObjectURL(url);

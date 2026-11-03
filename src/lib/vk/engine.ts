@@ -50,14 +50,14 @@ export interface BatchInput {
   producerName: string;
   producerId: string;
   productionDate: string; // yyyy-mm-dd
-  distributionDate?: string;
+  distributionDate?: string | undefined;
   origin: string;
   ingredients: string;
   compositionClaim: boolean;
-  docProducerName?: string;
-  photoRgb?: [number, number, number] | null;
-  fileName?: string;
-  fileHash?: string;
+  docProducerName?: string | undefined;
+  photoRgb?: [number, number, number] | null | undefined;
+  fileName?: string | undefined;
+  fileHash?: string | undefined;
 }
 
 export interface AiResult {
