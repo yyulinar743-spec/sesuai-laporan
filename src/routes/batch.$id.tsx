@@ -21,7 +21,7 @@ function BatchPage() {
   const { state, ready } = useStore();
   const [qr, setQr] = useState("");
   const b = state.batches[id];
-  const blocks = state.ledger.filter((x) => x.data.batchId === id);
+  const blocks = state.ledger.filter((x) => x.data["batchId"] === id);
 
   useEffect(() => {
     QRCode.toDataURL(`${window.location.origin}/batch/${id}`, { margin: 1, width: 240, color: { dark: "#3d2614", light: "#fffaf0" } }).then(setQr);

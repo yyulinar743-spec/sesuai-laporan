@@ -143,7 +143,7 @@ export function appendBlock(
   data: Record<string, unknown>,
   timestamp = new Date().toISOString(),
 ): Block[] {
-  const prev = ledger[ledger.length - 1];
+  const prev = ledger[ledger.length - 1]!;
   const base = { index: ledger.length, timestamp, type, sender, data, prevHash: prev.hash };
   return [...ledger, { ...base, hash: blockHash(base) }];
 }
@@ -153,7 +153,7 @@ export function validateChain(ledger: Block[]): { valid: boolean; badBlocks: num
   ledger.forEach((b, i) => {
     const { hash, ...rest } = b;
     const hashOk = blockHash(rest) === hash;
-    const linkOk = i === 0 ? true : b.prevHash === ledger[i - 1].hash;
+    const linkOk = i === 0 ? true : b.prevHash === ledger[i - 1]!.hash;
     if (!hashOk || !linkOk) bad.push(i);
   });
   return { valid: bad.length === 0, badBlocks: bad };
@@ -291,7 +291,7 @@ export function approveBatch(state: State, actor: Actor, batchId: string, now = 
   if (b.approvals.includes(actor.id)) return fail(state, "Ditolak: pengesah ini sudah memberi pengesahan.");
   const nb = { ...b, approvals: [...b.approvals, actor.id] };
   const s = update(state, nb, "Pengesahan komunitas", actor, `Pengesahan oleh ${actor.id} (${nb.approvals.length}/2)`, { communityApproverIds: nb.approvals }, now);
-  return { ok: true, message: `Pengesahan dicatat. Status: ${s.batches[batchId].status}`, state: s };
+  return { ok: true, message: `Pengesahan dicatat. Status: ${s.batches[batchId]!.status}`, state: s };
 }
 
 export function submitLabReport(state: State, actor: Actor, batchId: string, summary: string, now = new Date().toISOString()): Result {
@@ -300,7 +300,7 @@ export function submitLabReport(state: State, actor: Actor, batchId: string, sum
   if (actor.role !== "LAB") return fail(state, "Ditolak: hanya laboratorium yang boleh mengirim laporan uji.");
   const nb = { ...b, labReport: { by: actor.id, summary, time: now } };
   const s = update(state, nb, "Laporan uji laboratorium", actor, `Laporan lab: ${summary}`, { labReportHash: hashText(summary) }, now);
-  return { ok: true, message: `Laporan uji dicatat. Status: ${s.batches[batchId].status}`, state: s };
+  return { ok: true, message: `Laporan uji dicatat. Status: ${s.batches[batchId]!.status}`, state: s };
 }
 
 export function reviewBatch(state: State, actor: Actor, batchId: string, note: string, now = new Date().toISOString()): Result {
@@ -309,7 +309,7 @@ export function reviewBatch(state: State, actor: Actor, batchId: string, note: s
   if (actor.role !== "PEMERIKSA") return fail(state, "Ditolak: hanya petugas pemeriksa yang boleh mengirim hasil pemeriksaan.");
   const nb = { ...b, reviewed: true };
   const s = update(state, nb, "Hasil pemeriksaan petugas", actor, `Pemeriksaan: ${note}`, { inspectionSummaryHash: hashText(note) }, now);
-  return { ok: true, message: `Hasil pemeriksaan dicatat. Status: ${s.batches[batchId].status}`, state: s };
+  return { ok: true, message: `Hasil pemeriksaan dicatat. Status: ${s.batches[batchId]!.status}`, state: s };
 }
 
 export function addDistribution(state: State, actor: Actor, batchId: string, place: string, now = new Date().toISOString()): Result {
@@ -321,7 +321,7 @@ export function addDistribution(state: State, actor: Actor, batchId: string, pla
 }
 
 export function actorById(id: string): Actor {
-  return ACTORS.find((a) => a.id === id) ?? ACTORS[ACTORS.length - 1];
+  return ACTORS.find((a) => a.id === id) ?? ACTORS[ACTORS.length - 1]!;
 }
 
 /** Contoh batch GK-2026-001 (status MENUNGGU PENGESAHAN). */
