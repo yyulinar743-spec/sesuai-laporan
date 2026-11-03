@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture
+- VerifiKelapa rules live as pure functions in src/lib/vk/engine.ts; UI only calls them via the localStorage store — keeps rules testable (src/lib/vk/engine.test.ts mirrors report Tabel 5.3/5.4).
