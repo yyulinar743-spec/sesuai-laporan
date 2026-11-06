@@ -5,7 +5,7 @@ import { useStore } from "@/lib/vk/store";
 
 export function DemoBanner() {
   return (
-    <div className="bg-demo text-demo-foreground px-4 py-2 text-center text-xs font-semibold tracking-wide sm:text-sm">
+    <div className="print:hidden bg-demo text-demo-foreground px-4 py-2 text-center text-xs font-semibold tracking-wide sm:text-sm">
       MODE DEMO — bukan sertifikat keaslian. Seluruh data fiktif.
     </div>
   );
@@ -32,22 +32,28 @@ export function RolePicker() {
 }
 
 const nav = [
-  { to: "/", label: "Batch" },
+  { to: "/", label: "Beranda" },
+  { to: "/batches", label: "Batch" },
   { to: "/ledger", label: "Ledger" },
   { to: "/uji", label: "Uji" },
+  { to: "/pengetahuan", label: "Pengetahuan" },
+  { to: "/tentang", label: "Tentang" },
+  { to: "/laporan", label: "Laporan" },
+  { to: "/presentasi", label: "Presentasi" },
+  { to: "/demo", label: "Demo" },
 ] as const;
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <DemoBanner />
-      <header className="border-b border-border bg-card/80 backdrop-blur">
+      <header data-print-hide className="border-b border-border bg-card/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">V</span>
             <span className="font-display text-xl text-foreground">VerifiKelapa</span>
           </Link>
-          <nav className="flex gap-1">
+          <nav className="order-3 flex w-full flex-wrap gap-1" aria-label="Menu utama">
             {nav.map((n) => (
               <Link
                 key={n.to}
@@ -64,7 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
-      <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted-foreground">
+      <footer data-print-hide className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted-foreground">
         Prototipe tugas UTS Praktikum — AI berbasis aturan dan ledger simulasi. Hasil AI hanya indikasi, bukan keputusan final.
       </footer>
     </div>
