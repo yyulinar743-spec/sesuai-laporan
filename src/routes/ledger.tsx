@@ -10,6 +10,8 @@ import { useStore } from "@/lib/vk/store";
 export const Route = createFileRoute("/ledger")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Ledger Blockchain Simulasi — VerifiKelapa" },
       { name: "description", content: "Rantai blok SHA-256 yang hanya bisa ditambah, dengan validasi rantai dan Mode Peretas." },
       { property: "og:title", content: "Ledger Blockchain Simulasi — VerifiKelapa" },

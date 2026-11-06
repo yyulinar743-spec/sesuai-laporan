@@ -9,6 +9,8 @@ import { useStore } from "@/lib/vk/store";
 export const Route = createFileRoute("/batch/$id")({
   head: ({ params }) => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: `Batch ${params.id} — VerifiKelapa (Demo)` },
       { name: "description", content: `Informasi publik batch gula kelapa ${params.id}: produsen, status pemeriksaan, hasil AI, dan riwayat.` },
       { property: "og:title", content: `Batch ${params.id} — VerifiKelapa` },

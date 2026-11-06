@@ -9,6 +9,8 @@ import { runAllTests, type TestCase } from "@/lib/vk/scenarios";
 export const Route = createFileRoute("/uji")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Halaman Uji Skenario — VerifiKelapa" },
       { name: "description", content: "Menjalankan 7 skenario utama dan 5 uji hak akses secara otomatis, dengan perbandingan harapan dan hasil." },
       { property: "og:title", content: "Halaman Uji Skenario — VerifiKelapa" },
