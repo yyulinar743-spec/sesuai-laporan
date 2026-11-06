@@ -1,0 +1,5 @@
+import { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { Link } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+export function BatchQR({id}: {id:string}) { const [qr,setQr]=useState(''); const [error,setError]=useState(''); useEffect(()=>{QRCode.toDataURL(`${window.location.origin}/batch/${encodeURIComponent(id)}`,{margin:2,width:400}).then(setQr).catch(()=>setError('QR tidak dapat dibuat.'));},[id]);return <div className="space-y-4">{qr&&<><img src={qr} alt={`Kode QR ${id}`} className="h-60 w-60"/><Button asChild><a href={qr} download={`${id}-QR.png`}>Unduh PNG</a></Button></>}{error&&<p>{error}</p>}<p className="text-sm">QR hanya membuka catatan; jangan dicetak seolah sertifikat resmi</p><Link to="/batch/$id" params={{id}} className="text-primary underline">Buka halaman publik →</Link><p className="text-xs text-muted-foreground">Demo lokal: pemindaian pada perangkat lain tidak membawa data yang tersimpan di perangkat ini.</p></div>; }

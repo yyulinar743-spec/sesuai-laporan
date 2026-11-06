@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { downloadJson, limits } from "@/lib/vk/content";
+import { Notice } from "@/components/vk/Education";
 import { useState } from "react";
 import { Card, Shell, short } from "@/components/vk/Shell";
 import { validateChain } from "@/lib/vk/engine";
@@ -7,6 +10,8 @@ import { useStore } from "@/lib/vk/store";
 export const Route = createFileRoute("/ledger")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Ledger Blockchain Simulasi — VerifiKelapa" },
       { name: "description", content: "Rantai blok SHA-256 yang hanya bisa ditambah, dengan validasi rantai dan Mode Peretas." },
       { property: "og:title", content: "Ledger Blockchain Simulasi — VerifiKelapa" },
@@ -44,15 +49,15 @@ function LedgerPage() {
           <h1 className="text-3xl">Ledger simulasi</h1>
           <p className="text-sm text-muted-foreground">Setiap blok memuat hash blok sebelumnya. Hanya bisa ditambah, tidak bisa diedit.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={validate} className="rounded-md bg-leaf px-4 py-2 text-sm font-semibold text-leaf-foreground">Validasi rantai</button>
-          <button
+        <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={()=>downloadJson("verifikelapa-ledger.json",state.ledger)}>Unduh JSON ledger</Button>
+          <Button onClick={validate} className="rounded-md bg-leaf px-4 py-2 text-sm font-semibold text-leaf-foreground">Validasi rantai</Button>
+          <Button
             onClick={() => setHacker((h) => !h)}
             className={`rounded-md px-4 py-2 text-sm font-semibold ${hacker ? "bg-destructive text-destructive-foreground" : "border border-destructive text-destructive"}`}
           >
             Mode Peretas: {hacker ? "AKTIF" : "mati"}
-          </button>
-          <button onClick={() => { reset(); setCheck(null); }} className="rounded-md border border-input bg-card px-4 py-2 text-sm">Reset data demo</button>
+          </Button>
+          <Button onClick={() => { reset(); setCheck(null); }} className="rounded-md border border-input bg-card px-4 py-2 text-sm">Reset data demo</Button>
         </div>
       </div>
 
@@ -82,17 +87,17 @@ function LedgerPage() {
                 <div className="mt-2 space-y-2">
                   <textarea className="h-40 w-full rounded-md border border-destructive bg-background p-2 font-mono text-xs" value={draft} onChange={(e) => setDraft(e.target.value)} />
                   <div className="flex gap-2">
-                    <button onClick={() => saveHack(i)} className="rounded-md bg-destructive px-3 py-1.5 text-sm text-destructive-foreground">Simpan ubahan (tanpa hash baru)</button>
-                    <button onClick={() => setEditing(null)} className="rounded-md border border-input px-3 py-1.5 text-sm">Batal</button>
+                    <Button onClick={() => saveHack(i)} className="rounded-md bg-destructive px-3 py-1.5 text-sm text-destructive-foreground">Simpan ubahan (tanpa hash baru)</Button>
+                    <Button onClick={() => setEditing(null)} className="rounded-md border border-input px-3 py-1.5 text-sm">Batal</Button>
                   </div>
                 </div>
               ) : (
                 <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-2 text-[11px]">{JSON.stringify(b.data, null, 2)}</pre>
               )}
               {hacker && editing !== i && (
-                <button onClick={() => { setEditing(i); setDraft(JSON.stringify(b.data, null, 2)); }} className="mt-2 text-sm font-medium text-destructive underline">
+                <Button onClick={() => { setEditing(i); setDraft(JSON.stringify(b.data, null, 2)); }} className="mt-2 text-sm font-medium text-destructive underline">
                   Ubah blok ini
-                </button>
+                </Button>
               )}
             </Card>
           );

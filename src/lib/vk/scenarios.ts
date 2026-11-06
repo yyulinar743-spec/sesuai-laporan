@@ -62,7 +62,7 @@ export function runAllTests(): TestCase[] {
   r = registerBatch(emptyState(), P(), base({ compositionClaim: true }));
   r = approveBatch(r.state, K1(), "UJI-001");
   r = approveBatch(r.state, K2(), "UJI-001");
-  t("S5", "Klaim komposisi, 2 pengesah, tanpa lab", STATUS.UNVERIFIED, r.state.batches["UJI-001"]!.status);
+  t("S5", "Klaim komposisi, 2 pengesah, tanpa lab", STATUS.UNVERIFIED, r.state.batches["UJI-001"]?.status);
 
   // S6
   r = registerBatch(emptyState(), P(), base({ compositionClaim: true }));
@@ -70,13 +70,13 @@ export function runAllTests(): TestCase[] {
   r = approveBatch(r.state, K2(), "UJI-001");
   r = submitLabReport(r.state, actorById("L-01"), "UJI-001", "Tidak terdeteksi campuran gula lain (simulasi)");
   const found = r.state.ledger.filter((b) => b.data["batchId"] === "UJI-001").length;
-  t("S6", "QR dibuka konsumen (catatan batch)", `4 catatan; ${STATUS.VERIFIED}`, `${found} catatan; ${r.state.batches["UJI-001"]!.status}`);
+  t("S6", "QR dibuka konsumen (catatan batch)", `4 catatan; ${STATUS.VERIFIED}`, `${found} catatan; ${r.state.batches["UJI-001"]?.status}`);
 
   // S7
   r = registerBatch(emptyState(), P(), base({ fileHash: hashText("isi file bukti asli") }));
-  const changed = hashText("isi file bukti DIUBAH") !== r.state.batches["UJI-001"]!.fileHash;
+  const changed = hashText("isi file bukti DIUBAH") !== r.state.batches["UJI-001"]?.fileHash;
   const tampered = r.state.ledger.map((b) => ({ ...b, data: { ...b.data } }));
-  tampered[1]!.data["verificationStatus"] = STATUS.VERIFIED;
+  tampered[1]?.data["verificationStatus"] = STATUS.VERIFIED;
   const v = validateChain(tampered);
   t("S7", "File bukti & catatan ledger diubah", "hash berubah=true; valid=false; blok=1", `hash berubah=${changed}; valid=${v.valid}; blok=${v.badBlocks.join(",")}`);
 
@@ -92,7 +92,10 @@ export function runAllTests(): TestCase[] {
   t("T3", "Produsen tidak boleh mengesahkan batch sendiri", "DITOLAK", self.ok ? "DITERIMA" : "DITOLAK");
 
   const one = approveBatch(r.state, K1(), "UJI-001");
-  t("T4", "Satu pengesah belum cukup", STATUS.WAITING, one.state.batches["UJI-001"]!.status);
+  t("T4", "Satu pengesah belum cukup", STATUS.WAITING, one.state.batches["UJI-001"]?.status);
 
+  const affiliatedBatch = registerBatch(emptyState(), actorById("P-002"), base({ producerId: "P-002" }));
+  const affiliated = approveBatch(affiliatedBatch.state, actorById("K-03"), "UJI-001");
+  t("T5", "Pengesah berafiliasi ditolak", "Ditolak: pengesah berafiliasi dengan produsen batch ini.", affiliated.message);
   return out;
 }

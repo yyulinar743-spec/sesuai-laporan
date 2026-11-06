@@ -6,6 +6,7 @@ export interface Actor {
   id: string;
   name: string;
   role: Role;
+  affiliation?: string;
 }
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -21,9 +22,11 @@ export const ACTORS: Actor[] = [
   { id: "P-001", name: "Kelompok Produsen A", role: "PRODUSEN" },
   { id: "P-002", name: "Kelompok Produsen B", role: "PRODUSEN" },
   { id: "I-01", name: "Petugas Pemeriksa 1", role: "PEMERIKSA" },
+  { id: "I-02", name: "Petugas Pemeriksa 2", role: "PEMERIKSA" },
+  { id: "I-03", name: "Petugas Pemeriksa 3", role: "PEMERIKSA" },
   { id: "K-01", name: "Pengesah Komunitas 1", role: "PENGESAH" },
   { id: "K-02", name: "Pengesah Komunitas 2", role: "PENGESAH" },
-  { id: "K-03", name: "Pengesah Komunitas 3", role: "PENGESAH" },
+  { id: "K-03", name: "Pengesah Komunitas 3", role: "PENGESAH", affiliation: "P-002" },
   { id: "L-01", name: "Laboratorium Uji (simulasi)", role: "LAB" },
   { id: "A-01", name: "Administrator Sistem", role: "ADMIN" },
   { id: "PUBLIK", name: "Konsumen", role: "KONSUMEN" },
@@ -74,7 +77,23 @@ export interface HistoryItem {
   by: string;
 }
 
+export type Score = "sesuai" | "meragukan" | "tidak sesuai";
+export interface InspectionInput {
+  color: Score; aroma: Score; texture: Score;
+  moisture: { value: number; unit: string; tool: string; calibrated: boolean };
+  shape: { samples: number; weight: number; dimensions: string };
+  productionComplete: boolean;
+}
+export interface InspectionRecord extends InspectionInput { by: string; time: string; hash: string }
+export interface ColorConfig { reference: [number, number, number]; threshold: number }
+export const DEFAULT_COLOR_CONFIG: ColorConfig = { reference: REFERENCE_RGB, threshold: COLOR_THRESHOLD };
+export function aromaStatus(records: InspectionRecord[] = []) {
+  if (records.length < 2) return "menunggu 2 pemeriksa berbeda";
+  if (records[0]?.aroma !== records[1]?.aroma && records.length < 3) return "perlu pemeriksaan ulang";
+  return "penilaian lengkap";
+}
 export interface Batch extends BatchInput {
+  inspections?: InspectionRecord[];
   ai: AiResult;
   approvals: string[];
   labReport: { by: string; summary: string; time: string } | null;
@@ -143,7 +162,8 @@ export function appendBlock(
   data: Record<string, unknown>,
   timestamp = new Date().toISOString(),
 ): Block[] {
-  const prev = ledger[ledger.length - 1]!;
+  const prev = ledger[ledger.length - 1];
+  if (!prev) throw new Error("Ledger harus memiliki blok genesis.");
   const base = { index: ledger.length, timestamp, type, sender, data, prevHash: prev.hash };
   return [...ledger, { ...base, hash: blockHash(base) }];
 }
@@ -153,7 +173,7 @@ export function validateChain(ledger: Block[]): { valid: boolean; badBlocks: num
   ledger.forEach((b, i) => {
     const { hash, ...rest } = b;
     const hashOk = blockHash(rest) === hash;
-    const linkOk = i === 0 ? true : b.prevHash === ledger[i - 1]!.hash;
+    const linkOk = i === 0 ? true : b.prevHash === ledger[i - 1]?.hash;
     if (!hashOk || !linkOk) bad.push(i);
   });
   return { valid: bad.length === 0, badBlocks: bad };
@@ -175,7 +195,7 @@ export function missingFields(i: BatchInput): string[] {
   return m;
 }
 
-export function runAi(i: BatchInput): AiResult {
+export function runAi(i: BatchInput, config: ColorConfig = DEFAULT_COLOR_CONFIG): AiResult {
   const reasons: string[] = [];
   let anomaly = false;
   const missing = missingFields(i);
@@ -194,12 +214,12 @@ export function runAi(i: BatchInput): AiResult {
   }
   let dist: number | null = null;
   if (i.photoRgb) {
-    dist = Math.round(colorDistance(i.photoRgb, REFERENCE_RGB) * 10) / 10;
-    if (dist > COLOR_THRESHOLD) {
+    dist = Math.round(colorDistance(i.photoRgb, config.reference) * 10) / 10;
+    if (dist > config.threshold) {
       anomaly = true;
-      reasons.push(`Warna rata-rata foto jauh dari rujukan (jarak ${dist} > ${COLOR_THRESHOLD})`);
+      reasons.push(`Warna rata-rata foto jauh dari rujukan (jarak ${dist} > ${config.threshold})`);
     } else {
-      reasons.push(`Warna rata-rata foto dekat dengan rujukan (jarak ${dist} ≤ ${COLOR_THRESHOLD})`);
+      reasons.push(`Warna rata-rata foto dekat dengan rujukan (jarak ${dist} ≤ ${config.threshold})`);
     }
   } else {
     reasons.push("Tidak ada foto; analisis warna tidak dilakukan");
@@ -213,8 +233,9 @@ export function runAi(i: BatchInput): AiResult {
 }
 
 /** Pseudocode BAB 3.3 */
-export function computeStatus(b: Pick<Batch, "ai" | "approvals" | "compositionClaim" | "labReport" | "reviewed"> & BatchInput): Status {
+export function computeStatus(b: Pick<Batch, "ai" | "approvals" | "compositionClaim" | "labReport" | "reviewed" | "inspections"> & BatchInput): Status {
   if (missingFields(b).length) return STATUS.INCOMPLETE;
+  if (b.inspections?.length && (aromaStatus(b.inspections) !== "penilaian lengkap" || b.inspections.some((r) => r.color !== "sesuai" || r.texture !== "sesuai" || r.aroma !== "sesuai" || !r.productionComplete || !r.moisture.calibrated))) return STATUS.REVIEW;
   if (b.ai.anomaly && !b.reviewed) return STATUS.REVIEW;
   if (b.approvals.length < 2) return STATUS.WAITING;
   if (b.compositionClaim && !b.labReport) return STATUS.UNVERIFIED;
@@ -230,11 +251,11 @@ function fail(state: State, message: string): Result {
   return { ok: false, message, state };
 }
 
-export function registerBatch(state: State, actor: Actor, input: BatchInput, now = new Date().toISOString()): Result {
+export function registerBatch(state: State, actor: Actor, input: BatchInput, now = new Date().toISOString(), config: ColorConfig = DEFAULT_COLOR_CONFIG): Result {
   if (actor.role !== "PRODUSEN") return fail(state, "Ditolak: hanya produsen yang boleh mendaftarkan batch.");
   const id = input.batchId?.trim();
   if (id && state.batches[id]) return fail(state, `Ditolak: batchId ${id} sudah terdaftar (duplikat).`);
-  const ai = runAi(input);
+  const ai = runAi(input, config);
   const draft = { ...input, batchId: id, ai, approvals: [], labReport: null, reviewed: false };
   const status = computeStatus(draft);
   if (status === STATUS.INCOMPLETE) {
@@ -287,11 +308,12 @@ export function approveBatch(state: State, actor: Actor, batchId: string, now = 
   if (!b) return fail(state, "Batch tidak ditemukan.");
   if (actor.role === "PRODUSEN" || actor.id === b.producerId) return fail(state, "Ditolak: produsen tidak boleh mengesahkan batch sendiri.");
   if (actor.role !== "PENGESAH") return fail(state, "Ditolak: hanya pengesah komunitas yang boleh mengesahkan.");
+  if (actor.affiliation === b.producerId) return fail(state, "Ditolak: pengesah berafiliasi dengan produsen batch ini.");
   if (b.status === STATUS.REVIEW) return fail(state, "Ditolak: batch PERLU PEMERIKSAAN LANJUT, belum dapat disahkan sebelum ditinjau.");
   if (b.approvals.includes(actor.id)) return fail(state, "Ditolak: pengesah ini sudah memberi pengesahan.");
   const nb = { ...b, approvals: [...b.approvals, actor.id] };
   const s = update(state, nb, "Pengesahan komunitas", actor, `Pengesahan oleh ${actor.id} (${nb.approvals.length}/2)`, { communityApproverIds: nb.approvals }, now);
-  return { ok: true, message: `Pengesahan dicatat. Status: ${s.batches[batchId]!.status}`, state: s };
+  return { ok: true, message: `Pengesahan dicatat. Status: ${s.batches[batchId]?.status}`, state: s };
 }
 
 export function submitLabReport(state: State, actor: Actor, batchId: string, summary: string, now = new Date().toISOString()): Result {
@@ -300,16 +322,17 @@ export function submitLabReport(state: State, actor: Actor, batchId: string, sum
   if (actor.role !== "LAB") return fail(state, "Ditolak: hanya laboratorium yang boleh mengirim laporan uji.");
   const nb = { ...b, labReport: { by: actor.id, summary, time: now } };
   const s = update(state, nb, "Laporan uji laboratorium", actor, `Laporan lab: ${summary}`, { labReportHash: hashText(summary) }, now);
-  return { ok: true, message: `Laporan uji dicatat. Status: ${s.batches[batchId]!.status}`, state: s };
+  return { ok: true, message: `Laporan uji dicatat. Status: ${s.batches[batchId]?.status}`, state: s };
 }
 
 export function reviewBatch(state: State, actor: Actor, batchId: string, note: string, now = new Date().toISOString()): Result {
   const b = state.batches[batchId];
   if (!b) return fail(state, "Batch tidak ditemukan.");
   if (actor.role !== "PEMERIKSA") return fail(state, "Ditolak: hanya petugas pemeriksa yang boleh mengirim hasil pemeriksaan.");
+  if (b.inspections?.length) return fail(state, "Gunakan pemeriksaan terstruktur untuk melengkapi penilaian aroma.");
   const nb = { ...b, reviewed: true };
   const s = update(state, nb, "Hasil pemeriksaan petugas", actor, `Pemeriksaan: ${note}`, { inspectionSummaryHash: hashText(note) }, now);
-  return { ok: true, message: `Hasil pemeriksaan dicatat. Status: ${s.batches[batchId]!.status}`, state: s };
+  return { ok: true, message: `Hasil pemeriksaan dicatat. Status: ${s.batches[batchId]?.status}`, state: s };
 }
 
 export function addDistribution(state: State, actor: Actor, batchId: string, place: string, now = new Date().toISOString()): Result {
@@ -321,7 +344,7 @@ export function addDistribution(state: State, actor: Actor, batchId: string, pla
 }
 
 export function actorById(id: string): Actor {
-  return ACTORS.find((a) => a.id === id) ?? ACTORS[ACTORS.length - 1]!;
+  return ACTORS.find((a) => a.id === id) ?? { id: "PUBLIK", name: "Konsumen", role: "KONSUMEN" };
 }
 
 /** Contoh batch GK-2026-001 (status MENUNGGU PENGESAHAN). */
@@ -345,5 +368,23 @@ export function seedState(): State {
     },
     "2026-10-20T08:00:00.000Z",
   );
-  return r.state;
+  let state = r.state;
+  const base = { ...state.batches["GK-2026-001"] };
+  state = registerBatch(state, actorById("P-002"), { ...base, batchId: "GK-2026-002", producerId: "P-002", producerName: "Kelompok Produsen B", docProducerName: "Kelompok Produsen B", photoRgb: [245,240,230] }, "2026-10-21T08:00:00.000Z").state;
+  state = registerBatch(state, actorById("P-001"), { ...base, batchId: "GK-2026-003", compositionClaim: true }, "2026-10-22T08:00:00.000Z").state;
+  state = approveBatch(state, actorById("K-01"), "GK-2026-003", "2026-10-22T09:00:00.000Z").state;
+  return approveBatch(state, actorById("K-02"), "GK-2026-003", "2026-10-22T10:00:00.000Z").state;
+}
+
+export function submitInspection(state: State, actor: Actor, batchId: string, input: InspectionInput, now = new Date().toISOString()): Result {
+  const b = state.batches[batchId];
+  if (!b) return fail(state, "Batch tidak ditemukan.");
+  if (actor.role !== "PEMERIKSA") return fail(state, "Ditolak: hanya petugas pemeriksa yang boleh mengirim hasil pemeriksaan.");
+  if (b.inspections?.some((r) => r.by === actor.id)) return fail(state, "Ditolak: pemeriksa ini sudah menilai; gunakan pemeriksa berbeda.");
+  if (![input.color,input.aroma,input.texture].every((v) => ["sesuai","meragukan","tidak sesuai"].includes(v)) || !Number.isFinite(input.moisture.value) || input.moisture.value < 0 || !input.moisture.tool.trim() || !input.moisture.unit.trim() || !Number.isInteger(input.shape.samples) || input.shape.samples < 1 || !Number.isFinite(input.shape.weight) || input.shape.weight <= 0 || !input.shape.dimensions.trim()) return fail(state,"Lengkapi nilai ukur, alat, satuan dan sampel pemeriksaan.");
+  const record = { ...input, by: actor.id, time: now, hash: hashText(JSON.stringify({ ...input, by: actor.id, time: now })) };
+  const inspections = [...(b.inspections ?? []), record];
+  const nb = { ...b, inspections, reviewed: aromaStatus(inspections) === "penilaian lengkap" };
+  const next = update(state, nb, "Pemeriksaan terstruktur", actor, `Pemeriksaan: ${aromaStatus(inspections)}`, { inspectionSummaryHash: record.hash, evidenceTypes: ["Diamati langsung","Alat ukur","Dokumen+pengesahan"], inspection: record }, now);
+  return { ok: true, message: `Pemeriksaan dicatat — ${aromaStatus(inspections)}.`, state: next };
 }
