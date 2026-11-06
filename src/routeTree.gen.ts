@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BatchesRouteImport } from './routes/batches'
 import { Route as LedgerRouteImport } from './routes/ledger'
+import { Route as PengaturanRouteImport } from './routes/pengaturan'
 import { Route as PengetahuanRouteImport } from './routes/pengetahuan'
 import { Route as TentangRouteImport } from './routes/tentang'
 import { Route as UjiRouteImport } from './routes/uji'
 import { Route as BatchIdRouteImport } from './routes/batch.$id'
+import { Route as BatchesIdRouteImport } from './routes/batches.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +32,11 @@ const BatchesRoute = BatchesRouteImport.update({
 const LedgerRoute = LedgerRouteImport.update({
   id: '/ledger',
   path: '/ledger',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PengaturanRoute = PengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PengetahuanRoute = PengetahuanRouteImport.update({
@@ -52,34 +59,45 @@ const BatchIdRoute = BatchIdRouteImport.update({
   path: '/batch/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BatchesIdRoute = BatchesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => BatchesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/batches': typeof BatchesRoute
+  '/batches': typeof BatchesRouteWithChildren
   '/ledger': typeof LedgerRoute
+  '/pengaturan': typeof PengaturanRoute
   '/pengetahuan': typeof PengetahuanRoute
   '/tentang': typeof TentangRoute
   '/uji': typeof UjiRoute
   '/batch/$id': typeof BatchIdRoute
+  '/batches/$id': typeof BatchesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/batches': typeof BatchesRoute
+  '/batches': typeof BatchesRouteWithChildren
   '/ledger': typeof LedgerRoute
+  '/pengaturan': typeof PengaturanRoute
   '/pengetahuan': typeof PengetahuanRoute
   '/tentang': typeof TentangRoute
   '/uji': typeof UjiRoute
   '/batch/$id': typeof BatchIdRoute
+  '/batches/$id': typeof BatchesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/batches': typeof BatchesRoute
+  '/batches': typeof BatchesRouteWithChildren
   '/ledger': typeof LedgerRoute
+  '/pengaturan': typeof PengaturanRoute
   '/pengetahuan': typeof PengetahuanRoute
   '/tentang': typeof TentangRoute
   '/uji': typeof UjiRoute
   '/batch/$id': typeof BatchIdRoute
+  '/batches/$id': typeof BatchesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,34 +105,41 @@ export interface FileRouteTypes {
     | '/'
     | '/batches'
     | '/ledger'
+    | '/pengaturan'
     | '/pengetahuan'
     | '/tentang'
     | '/uji'
     | '/batch/$id'
+    | '/batches/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/batches'
     | '/ledger'
+    | '/pengaturan'
     | '/pengetahuan'
     | '/tentang'
     | '/uji'
     | '/batch/$id'
+    | '/batches/$id'
   id:
     | '__root__'
     | '/'
     | '/batches'
     | '/ledger'
+    | '/pengaturan'
     | '/pengetahuan'
     | '/tentang'
     | '/uji'
     | '/batch/$id'
+    | '/batches/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BatchesRoute: typeof BatchesRoute
+  BatchesRoute: typeof BatchesRouteWithChildren
   LedgerRoute: typeof LedgerRoute
+  PengaturanRoute: typeof PengaturanRoute
   PengetahuanRoute: typeof PengetahuanRoute
   TentangRoute: typeof TentangRoute
   UjiRoute: typeof UjiRoute
@@ -142,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/ledger'
       fullPath: '/ledger'
       preLoaderRoute: typeof LedgerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pengaturan': {
+      id: '/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof PengaturanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pengetahuan': {
@@ -172,13 +204,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BatchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/batches/$id': {
+      id: '/batches/$id'
+      path: '/$id'
+      fullPath: '/batches/$id'
+      preLoaderRoute: typeof BatchesIdRouteImport
+      parentRoute: typeof BatchesRoute
+    }
   }
 }
 
+interface BatchesRouteChildren {
+  BatchesIdRoute: typeof BatchesIdRoute
+}
+
+const BatchesRouteChildren: BatchesRouteChildren = {
+  BatchesIdRoute: BatchesIdRoute,
+}
+
+const BatchesRouteWithChildren =
+  BatchesRoute._addFileChildren(BatchesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BatchesRoute: BatchesRoute,
+  BatchesRoute: BatchesRouteWithChildren,
   LedgerRoute: LedgerRoute,
+  PengaturanRoute: PengaturanRoute,
   PengetahuanRoute: PengetahuanRoute,
   TentangRoute: TentangRoute,
   UjiRoute: UjiRoute,
