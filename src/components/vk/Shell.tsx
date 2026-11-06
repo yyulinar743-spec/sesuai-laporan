@@ -66,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <RolePicker />
+          <div className="flex flex-wrap items-center gap-3"><Link to="/pengaturan" className="text-xs text-muted-foreground underline">Pengaturan</Link><RolePicker /></div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>

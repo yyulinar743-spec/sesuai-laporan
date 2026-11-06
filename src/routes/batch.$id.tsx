@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Card, DemoBanner, StatusBadge, short } from "@/components/vk/Shell";
+import { validateChain } from "@/lib/vk/engine";
+import { levels } from "@/lib/vk/content";
 import { useStore } from "@/lib/vk/store";
 
 export const Route = createFileRoute("/batch/$id")({
@@ -24,7 +26,7 @@ function BatchPage() {
   const blocks = state.ledger.filter((x) => x.data["batchId"] === id);
 
   useEffect(() => {
-    QRCode.toDataURL(`${window.location.origin}/batch/${id}`, { margin: 1, width: 240, color: { dark: "#3d2614", light: "#fffaf0" } }).then(setQr);
+    QRCode.toDataURL(`${window.location.origin}/batch/${id}`, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(""));
   }, [id]);
 
   return (
@@ -56,6 +58,11 @@ function BatchPage() {
               )}
             </div>
 
+            <p className="mt-5 text-sm font-semibold">Integritas ledger: {validateChain(state.ledger).valid ? "valid" : "terdeteksi perubahan"}</p>
+            <div className="my-4 grid gap-2 sm:grid-cols-3">{levels.map((v,i)=><div key={v} className="border-t border-border pt-2 text-sm"><strong>{v}</strong><p>{["Indikasi aturan, bukan keaslian final",`${b.approvals.length}/2 pengesah`,b.labReport?"Laporan simulasi tersedia — bukan uji lab nyata":"Belum ada laporan lab"][i]}</p></div>)}</div>
+            <h2 className="mt-4 text-xl">Riwayat distribusi</h2>
+            {blocks.filter(x=>x.type==="Riwayat distribusi").map(x=><p key={x.index} className="text-sm">{String(x.data['distribution'])} · {x.timestamp}</p>)}
+            {!blocks.some(x=>x.type==="Riwayat distribusi")&&<p className="text-sm text-muted-foreground">Belum ada distribusi tercatat.</p>}
             <Card className="mt-5">
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                 <dt className="text-muted-foreground">Produsen</dt><dd>{b.producerName} (simulasi)</dd>
