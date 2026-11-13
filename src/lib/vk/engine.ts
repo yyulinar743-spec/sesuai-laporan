@@ -369,7 +369,9 @@ export function seedState(): State {
     "2026-10-20T08:00:00.000Z",
   );
   let state = r.state;
-  const base = { ...state.batches["GK-2026-001"] };
+  const registeredExample = state.batches["GK-2026-001"];
+  if (!registeredExample) return state;
+  const base = { ...registeredExample };
   state = registerBatch(state, actorById("P-002"), { ...base, batchId: "GK-2026-002", producerId: "P-002", producerName: "Kelompok Produsen B", docProducerName: "Kelompok Produsen B", photoRgb: [245,240,230] }, "2026-10-21T08:00:00.000Z").state;
   state = registerBatch(state, actorById("P-001"), { ...base, batchId: "GK-2026-003", compositionClaim: true }, "2026-10-22T08:00:00.000Z").state;
   state = approveBatch(state, actorById("K-01"), "GK-2026-003", "2026-10-22T09:00:00.000Z").state;
