@@ -1,6 +1,7 @@
-# VerifiKelapa — evaluasi dan penyempurnaan
-- [ ] Audit seluruh halaman, alur, data/state, unggahan, dan tindakan pengguna.
-- [ ] Tutup celah fungsi inti: batch, analisis foto, pemeriksaan, persetujuan, lab, ledger, QR, distribusi, dan pengetahuan lokal.
-- [ ] Perjelas peran serta batas simulasi; siapkan akun, profil, dan penyimpanan bersama bila Cloud tersedia.
-- [ ] Pastikan laporan, pencarian/filter, ekspor, dan pengujian mencerminkan data nyata aplikasi.
-- [ ] Jalankan pemeriksaan otomatis dan alur browser; laporkan batas yang belum dapat dipenuhi.
+# VerifiKelapa — evaluasi dan pengembangan Cloud
+- [ ] Tambahkan beranda masuk/daftar, sesi pengguna, dasbor User/Admin, dan pembatasan akses yang diperiksa oleh database.
+- [ ] Sinkronkan batch, pemeriksaan, ledger, dan riwayat akun ke penyimpanan Cloud tanpa mencampur data demo.
+- [ ] Tambahkan live chat tersimpan dengan akses terbatas per pengguna/admin dan pembaruan realtime.
+- [ ] Tambahkan QR lintas perangkat dengan halaman publik yang hanya memuat informasi aman, plus unduh/cetak dan pemindai kamera.
+- [ ] Pertahankan dan audit alur batch, foto, pemeriksaan, pengesahan, lab, distribusi, laporan, pengetahuan, serta tes yang sudah ada.
+- [ ] Jalankan tes dan alur browser; berikan batas simulasi yang jelas. Admin pertama ditetapkan untuk akun dengan email yang diberikan setelah akun tersedia.

@@ -10,7 +10,10 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
-- VerifiKelapa rules live as pure functions in src/lib/vk/engine.ts; UI only calls them via the localStorage store — keeps rules testable (src/lib/vk/engine.test.ts mirrors report Tabel 5.3/5.4).
+- VerifiKelapa rules remain pure functions in src/lib/vk/engine.ts; authenticated batch, inspection, and ledger state uses one per-account Cloud snapshot, while browser storage is reserved for clearly labeled demo sessions, preserving the existing rules and preventing demo data from entering user accounts.
+- Database row policies and the protected user_roles table enforce account boundaries; UI checks only guide navigation because route checks alone cannot secure stored data.
+- Public QR summaries are stored separately from private account snapshots and contain only approved fields, preventing public scans from exposing private workspace data.
+- Chat uses per-user conversation and message records with row-scoped realtime subscriptions, keeping history durable and scoped to the intended participants.
 
 - Share educational tables and report content through browser-safe modules so the knowledge page, report and slides stay consistent.
 - Extend the pure engine with optional inspection records and optional color configuration to preserve legacy rule scenarios and stored demo batches.
