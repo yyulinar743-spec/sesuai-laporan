@@ -22,6 +22,7 @@ export type Database = {
           producer_group: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -45,6 +46,7 @@ export type Database = {
           role: Database["public"]["Enums"]["vk_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -61,17 +63,18 @@ export type Database = {
       }
       vk_workspace_states: {
         Row: {
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
