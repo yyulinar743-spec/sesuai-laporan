@@ -1,7 +1,7 @@
 # VerifiKelapa — akses, dashboard, chat, dan QR Cloud
 - [ ] Tambahkan akses masuk/daftar berbasis akun, sesi, dashboard Admin/User, dan pembatasan peran yang diperiksa database.
-- [ ] Simpan data pengujian User di Cloud; sediakan ringkasan aktivitas dan pengelolaan Admin tanpa mencampur data demo lokal.
-- [ ] Tambahkan live chat tersimpan dengan akses per pengguna/Admin dan pembaruan realtime.
-- [ ] Tambahkan publikasi QR aman lintas perangkat, halaman hasil publik, pembuatan QR, serta pemindaian kamera.
-- [ ] Pertahankan fitur VerifiKelapa lama dan uji alur batch, foto, pemeriksaan, pengesahan, lab, distribusi, laporan, pengetahuan, dan ledger.
-- [ ] Jalankan tes, pemeriksaan build, dan alur browser; nyatakan batas simulasi serta status akun Admin pertama dengan transparan.
+- [ ] Simpan data pengujian User di Cloud; User melihat riwayatnya dan Admin dapat melihat serta mengelola hasil semua User.
+- [ ] Tambahkan live chat dua arah yang tersimpan antara User dan Admin dengan riwayat dan pembaruan realtime.
+- [ ] Tambahkan QR aman lintas perangkat, pemindaian kamera, dan halaman yang membuka hasil pengujian tepat sesuai QR.
+- [ ] Pertahankan fitur VerifiKelapa lama tanpa penghapusan; uji alur batch, foto, pemeriksaan, pengesahan, lab, distribusi, laporan, pengetahuan, dan ledger.
+- [ ] Jalankan tes fungsi, pemeriksaan build, serta alur browser end-to-end; nyatakan batas simulasi dan status akun Admin pertama dengan transparan.
