@@ -1,7 +1,7 @@
-# VerifiKelapa — evaluasi dan pengembangan Cloud
-- [ ] Tambahkan beranda masuk/daftar, sesi pengguna, dasbor User/Admin, dan pembatasan akses yang diperiksa oleh database.
-- [ ] Sinkronkan batch, pemeriksaan, ledger, dan riwayat akun ke penyimpanan Cloud tanpa mencampur data demo.
-- [ ] Tambahkan live chat tersimpan dengan akses terbatas per pengguna/admin dan pembaruan realtime.
-- [ ] Tambahkan QR lintas perangkat dengan halaman publik yang hanya memuat informasi aman, plus unduh/cetak dan pemindai kamera.
-- [ ] Pertahankan dan audit alur batch, foto, pemeriksaan, pengesahan, lab, distribusi, laporan, pengetahuan, serta tes yang sudah ada.
-- [ ] Jalankan tes dan alur browser; berikan batas simulasi yang jelas. Admin pertama ditetapkan untuk akun dengan email yang diberikan setelah akun tersedia.
+# VerifiKelapa — akses, dashboard, chat, dan QR Cloud
+- [ ] Tambahkan akses masuk/daftar berbasis akun, sesi, dashboard Admin/User, dan pembatasan peran yang diperiksa database.
+- [ ] Simpan data pengujian User di Cloud; sediakan ringkasan aktivitas dan pengelolaan Admin tanpa mencampur data demo lokal.
+- [ ] Tambahkan live chat tersimpan dengan akses per pengguna/Admin dan pembaruan realtime.
+- [ ] Tambahkan publikasi QR aman lintas perangkat, halaman hasil publik, pembuatan QR, serta pemindaian kamera.
+- [ ] Pertahankan fitur VerifiKelapa lama dan uji alur batch, foto, pemeriksaan, pengesahan, lab, distribusi, laporan, pengetahuan, dan ledger.
+- [ ] Jalankan tes, pemeriksaan build, dan alur browser; nyatakan batas simulasi serta status akun Admin pertama dengan transparan.
