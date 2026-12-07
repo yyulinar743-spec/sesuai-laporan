@@ -14,6 +14,7 @@
 - Database row policies and the protected user_roles table enforce account boundaries; UI checks only guide navigation because route checks alone cannot secure stored data.
 - Public QR summaries are stored separately from private account snapshots and contain only approved fields, preventing public scans from exposing private workspace data.
 - Chat uses per-user conversation and message records with row-scoped realtime subscriptions, keeping history durable and scoped to the intended participants.
+- Solana wallet actions run client-side through Phantom and the Solana SDK over the fixed HTTPS Devnet RPC; receipts stay device-local until authenticated Cloud ownership exists, and only RPC-confirmed memo transactions are labeled on-chain to avoid unsafe custody and false claims.
 
 - Share educational tables and report content through browser-safe modules so the knowledge page, report and slides stay consistent.
 - Extend the pure engine with optional inspection records and optional color configuration to preserve legacy rule scenarios and stored demo batches.

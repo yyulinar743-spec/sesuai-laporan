@@ -5,3 +5,4 @@
 - [ ] Tambahkan QR aman lintas perangkat, pemindaian kamera, dan halaman yang membuka hasil pengujian tepat sesuai QR.
 - [ ] Pertahankan fitur VerifiKelapa lama tanpa penghapusan; uji alur batch, foto, pemeriksaan, pengesahan, lab, distribusi, laporan, pengetahuan, dan ledger.
 - [ ] Jalankan tes fungsi, pemeriksaan build, serta alur browser end-to-end; nyatakan batas simulasi dan status akun Admin pertama dengan transparan.
+- [ ] Integrasikan Phantom di Solana Devnet pada Beranda dan Ledger; hash batch diterbitkan hanya setelah persetujuan wallet dan konfirmasi RPC.
